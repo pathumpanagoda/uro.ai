@@ -1,20 +1,44 @@
 import React from 'react';
-import { Box, Grid, Paper, Typography, Button, List, ListItem, ListItemText, ListItemAvatar, Avatar, Chip } from '@mui/material';
+import { Box, Grid, Paper, Typography, Button, List, ListItem, ListItemText, ListItemAvatar, Avatar, Chip, Card, CardContent, IconButton } from '@mui/material';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import PeopleIcon from '@mui/icons-material/People';
 import WarningIcon from '@mui/icons-material/Warning';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import SystemUpdateIcon from '@mui/icons-material/SystemUpdate';
+import BuildIcon from '@mui/icons-material/Build';
 
-const StatCard = ({ title, value, color, icon }) => (
-  <Paper sx={{ p: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
-    <Box>
-      <Typography variant="subtitle2" color="text.secondary">{title}</Typography>
-      <Typography variant="h4" sx={{ fontWeight: 'bold', my: 1 }}>{value}</Typography>
+const StatCard = ({ title, value, color, icon, gradient }) => (
+  <Card 
+    elevation={4}
+    sx={{ 
+        height: '100%', 
+        background: gradient || `linear-gradient(135deg, ${color} 0%, ${color}DD 100%)`, 
+        color: 'white',
+        borderRadius: 4,
+        position: 'relative',
+        overflow: 'hidden',
+        transition: 'transform 0.3s, box-shadow 0.3s',
+        '&:hover': { 
+            transform: 'translateY(-5px)',
+            boxShadow: `0 8px 24px -4px ${color}80`
+        }
+    }}
+  >
+    <Box sx={{ position: 'absolute', top: -10, right: -10, opacity: 0.15 }}>
+        {React.cloneElement(icon, { sx: { fontSize: 100 } })}
     </Box>
-    <Avatar sx={{ bgcolor: `${color}15`, color: color, width: 56, height: 56 }}>
-      {icon}
-    </Avatar>
-  </Paper>
+    <CardContent sx={{ p: 3, position: 'relative', zIndex: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+            <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.2)', mr: 2, display: 'flex' }}>
+                {icon}
+            </Box>
+            <Typography variant="subtitle2" sx={{ fontWeight: 600, opacity: 0.9 }}>{title}</Typography>
+        </Box>
+        <Typography variant="h3" fontWeight="900">{value}</Typography>
+    </CardContent>
+  </Card>
 );
 
 const ClinicianOverview = ({ onNavigate }) => {
@@ -35,111 +59,178 @@ const ClinicianOverview = ({ onNavigate }) => {
 
   return (
     <Box>
-      <Typography variant="h5" sx={{ mb: 3, fontWeight: 'bold' }}>Dashboard Overview</Typography>
+      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+          <Box>
+            <Typography variant="h4" sx={{ fontWeight: '900', letterSpacing: -0.5, mb: 1 }}>
+                Dashboard Overview
+            </Typography>
+            <Typography variant="body1" color="text.secondary">
+                Welcome back, Dr. Smith. Here's your shift summary.
+            </Typography>
+          </Box>
+          <Button variant="contained" startIcon={<AssignmentIcon />}>
+              View All Tasks
+          </Button>
+      </Box>
       
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard title="Pending Reviews" value={stats.pendingReviews} color="#f57c00" icon={<AssignmentIcon />} />
+          <StatCard 
+            title="Pending Reviews" 
+            value={stats.pendingReviews} 
+            color="#ff9800" 
+            gradient="linear-gradient(135deg, #FF9800 0%, #F57C00 100%)"
+            icon={<AssignmentIcon />} 
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard title="Critical Cases" value={stats.criticalCases} color="#d32f2f" icon={<WarningIcon />} />
+          <StatCard 
+            title="Critical Cases" 
+            value={stats.criticalCases} 
+            color="#f44336" 
+            gradient="linear-gradient(135deg, #FF5252 0%, #D32F2F 100%)"
+            icon={<WarningIcon />} 
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard title="Total Patients" value={stats.totalPatients} color="#1976d2" icon={<PeopleIcon />} />
+          <StatCard 
+            title="Total Patients" 
+            value={stats.totalPatients} 
+            color="#2196f3" 
+            gradient="linear-gradient(135deg, #2196F3 0%, #1976D2 100%)"
+            icon={<PeopleIcon />} 
+          />
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <StatCard title="Signed Off Today" value={stats.completedToday} color="#2e7d32" icon={<CheckCircleIcon />} />
+          <StatCard 
+            title="Signed Off Today" 
+            value={stats.completedToday} 
+            color="#4caf50" 
+            gradient="linear-gradient(135deg, #4CAF50 0%, #388E3C 100%)"
+            icon={<CheckCircleIcon />} 
+          />
         </Grid>
       </Grid>
 
       <Grid container spacing={3}>
         <Grid item xs={12} md={8}>
-            <Paper sx={{ p: 0, overflow: 'hidden', height: '100%' }}>
-                <Box sx={{ p: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                    <Typography variant="h6" fontWeight="bold">Urgent Reviews</Typography>
-                    <Button onClick={() => onNavigate('review')}>View All</Button>
-                </Box>
-                <List sx={{ p: 0 }}>
-                    {pendingList.map((item, index) => (
-                        <ListItem 
-                            key={item.id} 
-                            divider={index !== pendingList.length - 1}
-                            sx={{ 
-                                py: 2, 
-                                px: 3,
-                                transition: 'background-color 0.2s',
-                                '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.05)' },
-                                display: 'block' // Change to block to allow Grid inside
-                            }}
+            <Card elevation={4} sx={{ height: '100%', borderRadius: 4, bgcolor: 'background.paper' }}>
+                <CardContent sx={{ p: 0 }}>
+                    <Box sx={{ p: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid', borderColor: 'divider' }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                            <Box sx={{ p: 1, bgcolor: 'error.main', borderRadius: 1, mr: 2, color: 'white' }}>
+                                <WarningIcon fontSize="small" />
+                            </Box>
+                            <Typography variant="h6" fontWeight="bold">Urgent Reviews</Typography>
+                        </Box>
+                        <Button 
+                            endIcon={<ArrowForwardIcon />} 
+                            onClick={() => onNavigate('review')}
+                            sx={{ fontWeight: 'bold' }}
                         >
-                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                                <Box sx={{ display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
-                                    <ListItemAvatar>
-                                        <Avatar sx={{ bgcolor: item.risk === 'High' ? 'error.main' : 'warning.main', width: 40, height: 40, fontSize: '1rem' }}>
-                                            {item.name.charAt(0)}
-                                        </Avatar>
-                                    </ListItemAvatar>
-                                    <Box sx={{ minWidth: 0 }}>
-                                        <Typography variant="subtitle1" fontWeight="600" noWrap>{item.name}</Typography>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', mt: 0.5, flexWrap: 'wrap', gap: 1 }}>
-                                            <Typography variant="body2" color="text.secondary" noWrap>
-                                                {item.date}
-                                            </Typography>
+                            View All
+                        </Button>
+                    </Box>
+                    <List sx={{ p: 0 }}>
+                        {pendingList.map((item, index) => (
+                            <ListItem 
+                                key={item.id} 
+                                divider={index !== pendingList.length - 1}
+                                sx={{ 
+                                    py: 2.5, 
+                                    px: 3,
+                                    transition: 'background-color 0.2s',
+                                    '&:hover': { bgcolor: 'action.hover' },
+                                    display: 'flex',
+                                    justifyContent: 'space-between'
+                                }}
+                            >
+                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                    <Avatar 
+                                        sx={{ 
+                                            bgcolor: item.risk === 'High' ? 'error.main' : 'warning.main', 
+                                            width: 48, 
+                                            height: 48, 
+                                            fontSize: '1.2rem',
+                                            boxShadow: 2,
+                                            mr: 2
+                                        }}
+                                    >
+                                        {item.name.charAt(0)}
+                                    </Avatar>
+                                    <Box>
+                                        <Typography variant="subtitle1" fontWeight="bold">{item.name}</Typography>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', mt: 0.5, gap: 1 }}>
                                             <Chip 
                                                 label={item.risk} 
                                                 size="small" 
                                                 color={item.risk === 'High' ? 'error' : 'warning'} 
-                                                variant="outlined"
-                                                sx={{ height: 20, fontSize: '0.75rem' }}
+                                                sx={{ height: 20, fontSize: '0.7rem', fontWeight: 'bold' }}
                                             />
+                                            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }}>
+                                                • {item.date}
+                                            </Typography>
                                         </Box>
                                     </Box>
                                 </Box>
                                 <Button 
-                                    variant="contained" 
+                                    variant="outlined" 
+                                    color="primary"
                                     size="small" 
                                     onClick={() => onNavigate('review')}
-                                    sx={{ ml: 2, flexShrink: 0 }}
+                                    sx={{ borderRadius: 2 }}
                                 >
-                                    Review
+                                    Review Case
                                 </Button>
-                            </Box>
-                        </ListItem>
-                    ))}
-                </List>
-            </Paper>
+                            </ListItem>
+                        ))}
+                    </List>
+                </CardContent>
+            </Card>
         </Grid>
         <Grid item xs={12} md={4}>
-            <Paper sx={{ 
-                p: 3, 
-                height: '100%', 
-                background: 'linear-gradient(135deg, rgba(12, 190, 255, 0.1) 0%, rgba(12, 190, 255, 0.05) 100%)',
-                border: '1px solid rgba(12, 190, 255, 0.2)',
-                position: 'relative',
-                overflow: 'hidden'
-            }}>
-                <Box sx={{ 
-                    position: 'absolute', 
-                    top: 0, 
-                    left: 0, 
-                    width: '100%', 
-                    height: 4, 
-                    bgcolor: 'primary.main' 
-                }} />
-                
-                <Typography variant="h6" gutterBottom sx={{ color: 'primary.main', fontWeight: 'bold' }}>Notifications</Typography>
-                <Box sx={{ mt: 3 }}>
-                    <Box sx={{ mb: 3 }}>
-                        <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1, fontWeight: 600 }}>System Update</Typography>
-                        <Typography variant="body1" sx={{ mt: 1, lineHeight: 1.6 }}>New AI model version v2.1 deployed for improved crystal detection.</Typography>
+            <Card 
+                elevation={4} 
+                sx={{ 
+                    height: '100%', 
+                    borderRadius: 4,
+                    background: 'linear-gradient(135deg, rgba(33, 150, 243, 0.05) 0%, rgba(33, 150, 243, 0.01) 100%)',
+                    border: '1px solid rgba(33, 150, 243, 0.1)',
+                }}
+            >
+                <CardContent sx={{ p: 3 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+                        <NotificationsIcon color="primary" sx={{ mr: 1.5 }} />
+                        <Typography variant="h6" fontWeight="bold">System Updates</Typography>
                     </Box>
                     
-                    <Box>
-                       <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1, fontWeight: 600 }}>Maintenance</Typography>
-                       <Typography variant="body1" sx={{ mt: 1, lineHeight: 1.6 }}>Scheduled maintenance on Sunday 2 AM - 4 AM.</Typography>
+                    <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
+                        <Avatar sx={{ bgcolor: 'rgba(33, 150, 243, 0.1)', color: 'primary.main', width: 40, height: 40 }}>
+                            <SystemUpdateIcon fontSize="small" />
+                        </Avatar>
+                        <Box>
+                            <Typography variant="subtitle2" fontWeight="bold" gutterBottom>Version 2.1 Deployed</Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                                New AI model deployed for improved crystal detection accuracy (98.5%).
+                            </Typography>
+                            <Typography variant="caption" color="text.disabled" sx={{ mt: 1, display: 'block' }}>2 hours ago</Typography>
+                        </Box>
                     </Box>
-                </Box>
-            </Paper>
+
+                    <Box sx={{ display: 'flex', gap: 2 }}>
+                        <Avatar sx={{ bgcolor: 'rgba(255, 150, 0, 0.1)', color: 'warning.main', width: 40, height: 40 }}>
+                            <BuildIcon fontSize="small" />
+                        </Avatar>
+                        <Box>
+                            <Typography variant="subtitle2" fontWeight="bold" gutterBottom>Scheduled Maintenance</Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                                System will be offline for routine maintenance on Sunday 2 AM - 4 AM.
+                            </Typography>
+                            <Typography variant="caption" color="text.disabled" sx={{ mt: 1, display: 'block' }}>Yesterday</Typography>
+                        </Box>
+                    </Box>
+                </CardContent>
+            </Card>
         </Grid>
       </Grid>
     </Box>

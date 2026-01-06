@@ -1,11 +1,11 @@
 import React from 'react';
 import { Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip } from '@mui/material';
 
-const HistoryView = () => {
+const HistoryView = ({ onViewDetails }) => {
   const history = [
-    { id: 1, date: 'Oct 26, 2023', risk: 'Low', score: 20, status: 'Reviewed' },
-    { id: 2, date: 'Aug 15, 2023', risk: 'Moderate', score: 45, status: 'Reviewed' },
-    { id: 3, date: 'Mar 10, 2023', risk: 'High', score: 78, status: 'Follow-up Complete' },
+    { id: 1, date: 'Oct 26, 2023', risk: 'Low', score: 20, status: 'Reviewed', prescription: 'Maintain hydration.', doctorNote: 'Good progress.' },
+    { id: 2, date: 'Aug 15, 2023', risk: 'Moderate', score: 45, status: 'Reviewed', prescription: 'Reduce salt intake.', doctorNote: 'Monitor blood pressure.' },
+    { id: 3, date: 'Mar 10, 2023', risk: 'High', score: 78, status: 'Follow-up Complete', prescription: 'Immediate consultation required.', doctorNote: 'High crystal count detected.' },
   ];
 
   const getRiskColor = (risk) => {
@@ -48,7 +48,8 @@ const HistoryView = () => {
                     <Typography 
                         variant="button" 
                         color="primary" 
-                        sx={{ cursor: 'pointer', textTransform: 'none', fontWeight: 'bold' }}
+                        onClick={() => onViewDetails(row)}
+                        sx={{ cursor: 'pointer', textTransform: 'none', fontWeight: 'bold', '&:hover': { textDecoration: 'underline' } }}
                     >
                         View Details
                     </Typography>
